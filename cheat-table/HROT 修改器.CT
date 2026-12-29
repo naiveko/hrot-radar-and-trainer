@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="46">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>"HROT 修改器 v1.0（GOG 版 HROT.exe，32 位，无 ASLR，模块基址固定 0x400000）"</Description>
+      <GroupHeader>1</GroupHeader>
+      <CheatEntries>
+      <CheatEntry>
+        <ID>1</ID>
+        <Description>"★ 一键：满血 200 + 满甲 200 + 全弹药补满 + 4 把钥匙"</Description>
+        <VariableType>Auto Assembler Script</VariableType>
+        <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local m = getAddressSafe("HROT.exe")
+if not m then
+  if openProcess("HROT.exe") then m = getAddressSafe("HROT.exe") end
+end
+if not m then error("未找到 HROT.exe：请先启动游戏并在 CE 中附加进程") end
+local hp = readInteger(m + 0x13CA194)
+if not hp or hp &lt;= 0 or hp &gt; 1000 then error("玩家生命异常：请先进入关卡") end
+writeInteger(m + 0x13CA194, 200)
+writeInteger(m + 0x13D7770, 200)
+for i = 1, 15 do
+  local mx = readSmallInteger(m + 0x13D9BE8 + i * 2)
+  if mx and mx &gt; 0 then writeSmallInteger(m + 0x13D780C + i * 2, mx) end
+end
+writeByte(m + 0x13D79CC, 1)
+writeByte(m + 0x13D79CD, 1)
+writeByte(m + 0x13D79CE, 1)
+writeByte(m + 0x13D7776, 1)
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+{$asm}
+</AssemblerScript>
+      </CheatEntry>
+      <CheatEntry>
+        <ID>12</ID>
+        <Description>"玩家"</Description>
+        <GroupHeader>1</GroupHeader>
+        <CheatEntries>
+        <CheatEntry>
+          <ID>2</ID>
+          <Description>"生命值 (int32，上限 200)"</Description>
+          <VariableType>4 Bytes</VariableType>
+          <Address>HROT.exe+13CA194</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>3</ID>
+          <Description>"护甲值 (int32，上限 200)"</Description>
+          <VariableType>4 Bytes</VariableType>
+          <Address>HROT.exe+13D7770</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>4</ID>
+          <Description>"无敌 (gott，1=开)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13CA1FC</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>5</ID>
+          <Description>"难度系数 (float)"</Description>
+          <VariableType>Float</VariableType>
+          <Address>HROT.exe+13D3FEC</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>6</ID>
+          <Description>"难度索引 (int32，1=VERY EASY)"</Description>
+          <VariableType>4 Bytes</VariableType>
+          <Address>HROT.exe+13D9BB4</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>7</ID>
+          <Description>"玩家 X (float)"</Description>
+          <VariableType>Float</VariableType>
+          <Address>HROT.exe+13CA170</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>8</ID>
+          <Description>"玩家 Y (float)"</Description>
+          <VariableType>Float</VariableType>
+          <Address>HROT.exe+13CA174</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>9</ID>
+          <Description>"玩家 Z (float)"</Description>
+          <VariableType>Float</VariableType>
+          <Address>HROT.exe+13CA178</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>10</ID>
+          <Description>"朝向向量 X (-sin yaw，float)"</Description>
+          <VariableType>Float</VariableType>
+          <Address>HROT.exe+13CA188</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>11</ID>
+          <Description>"朝向向量 Z (-cos yaw，float)"</Description>
+          <VariableType>Float</VariableType>
+          <Address>HROT.exe+13CA190</Address>
+        </CheatEntry>
+        </CheatEntries>
+      </CheatEntry>
+      <CheatEntry>
+        <ID>17</ID>
+        <Description>"钥匙（4 个字节，对应秘籍 klice）"</Description>
+        <GroupHeader>1</GroupHeader>
+        <CheatEntries>
+        <CheatEntry>
+          <ID>13</ID>
+          <Description>"钥匙 1 (klice 第1把)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D79CC</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>14</ID>
+          <Description>"钥匙 2 (klice 第2把)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D79CD</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>15</ID>
+          <Description>"钥匙 3 (klice 第3把)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D79CE</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>16</ID>
+          <Description>"钥匙 4 (klice 第4把)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7776</Address>
+        </CheatEntry>
+        </CheatEntries>
+      </CheatEntry>
+      <CheatEntry>
+        <ID>33</ID>
+        <Description>"弹药（u16 数组 0x17D780C，索引=武器号）"</Description>
+        <GroupHeader>1</GroupHeader>
+        <CheatEntries>
+        <CheatEntry>
+          <ID>18</ID>
+          <Description>"武器1 弹药  [0x17D780C+2]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D780E</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>19</ID>
+          <Description>"武器2（手枪）弹药  [0x17D780C+4]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7810</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>20</ID>
+          <Description>"武器3 弹药  [0x17D780C+6]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7812</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>21</ID>
+          <Description>"武器4 弹药  [0x17D780C+8]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7814</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>22</ID>
+          <Description>"武器5 弹药  [0x17D780C+A]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7816</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>23</ID>
+          <Description>"武器6 弹药  [0x17D780C+C]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7818</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>24</ID>
+          <Description>"武器7 弹药  [0x17D780C+E]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D781A</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>25</ID>
+          <Description>"武器8 弹药  [0x17D780C+10]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D781C</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>26</ID>
+          <Description>"武器9 弹药  [0x17D780C+12]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D781E</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>27</ID>
+          <Description>"武器10 弹药  [0x17D780C+14]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7820</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>28</ID>
+          <Description>"武器11 弹药  [0x17D780C+16]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7822</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>29</ID>
+          <Description>"武器12 弹药  [0x17D780C+18]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7824</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>30</ID>
+          <Description>"武器13 弹药  [0x17D780C+1A]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7826</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>31</ID>
+          <Description>"武器14 弹药  [0x17D780C+1C]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D7828</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>32</ID>
+          <Description>"武器15 弹药  [0x17D780C+1E]"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D782A</Address>
+        </CheatEntry>
+        </CheatEntries>
+      </CheatEntry>
+      <CheatEntry>
+        <ID>49</ID>
+        <Description>"弹药上限表（u16 数组 0x17D9BE8）"</Description>
+        <GroupHeader>1</GroupHeader>
+        <CheatEntries>
+        <CheatEntry>
+          <ID>34</ID>
+          <Description>"武器1 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BEA</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>35</ID>
+          <Description>"武器2 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BEC</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>36</ID>
+          <Description>"武器3 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BEE</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>37</ID>
+          <Description>"武器4 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BF0</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>38</ID>
+          <Description>"武器5 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BF2</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>39</ID>
+          <Description>"武器6 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BF4</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>40</ID>
+          <Description>"武器7 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BF6</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>41</ID>
+          <Description>"武器8 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BF8</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>42</ID>
+          <Description>"武器9 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BFA</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>43</ID>
+          <Description>"武器10 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BFC</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>44</ID>
+          <Description>"武器11 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9BFE</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>45</ID>
+          <Description>"武器12 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9C00</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>46</ID>
+          <Description>"武器13 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9C02</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>47</ID>
+          <Description>"武器14 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9C04</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>48</ID>
+          <Description>"武器15 弹药上限"</Description>
+          <VariableType>2 Bytes</VariableType>
+          <Address>HROT.exe+13D9C06</Address>
+        </CheatEntry>
+        </CheatEntries>
+      </CheatEntry>
+      <CheatEntry>
+        <ID>65</ID>
+        <Description>"武器拥有标志（byte 数组 0x17D77FC + i）"</Description>
+        <GroupHeader>1</GroupHeader>
+        <CheatEntries>
+        <CheatEntry>
+          <ID>50</ID>
+          <Description>"拥有武器 1 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D77FD</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>51</ID>
+          <Description>"拥有武器 2 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D77FE</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>52</ID>
+          <Description>"拥有武器 3 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D77FF</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>53</ID>
+          <Description>"拥有武器 4 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7800</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>54</ID>
+          <Description>"拥有武器 5 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7801</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>55</ID>
+          <Description>"拥有武器 6 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7802</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>56</ID>
+          <Description>"拥有武器 7 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7803</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>57</ID>
+          <Description>"拥有武器 8 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7804</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>58</ID>
+          <Description>"拥有武器 9 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7805</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>59</ID>
+          <Description>"拥有武器 10 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7806</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>60</ID>
+          <Description>"拥有武器 11 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7807</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>61</ID>
+          <Description>"拥有武器 12 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7808</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>62</ID>
+          <Description>"拥有武器 13 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D7809</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>63</ID>
+          <Description>"拥有武器 14 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D780A</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>64</ID>
+          <Description>"拥有武器 15 (1=有)"</Description>
+          <VariableType>Byte</VariableType>
+          <Address>HROT.exe+13D780B</Address>
+        </CheatEntry>
+        </CheatEntries>
+      </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <Comments><![CDATA[HROT（GOG 版，HROT.exe 32 位 Delphi，ImageBase 0x400000，DllCharacteristics=0 无 ASLR，所有地址为固定绝对地址）。
+作弊码分发函数在 HROT.exe+0x98619C 附近（lecba/pistolnik/klice/gott/kouba/zizka 等），表内地址直接取自这些函数读写的全局变量：
+  生命 int32        HROT.exe+0x13CA194（= 模块 0x400000 + 0x13CA194 → 绝对 0x17CA194）
+  护甲 int32        HROT.exe+0x17D7770
+  无敌 byte         HROT.exe+0x17CA1FC（gott 切换）
+  钥匙 byte×4       0x17D79CC / 0x17D79CD / 0x17D79CE / 0x17D7776（klice 一次写 4 个）
+  弹药 u16[16]      0x17D780C 起，索引=武器号（手枪=2，实测开 4 枪 31→27）
+  弹药上限 u16[16]  0x17D9BE8 起（zizka 用这张表填满弹药）
+  武器拥有 byte×16  0x17D77FC + i
+  玩家坐标 float3   0x17CA170 / 0x17CA174 / 0x17CA178
+  朝向 float2       0x17CA188（-sin yaw）/ 0x17CA190（-cos yaw），与摄像机前向量 0xDE79A0/0xDE79A8 反号
+  难度系数 float    0x17D3FEC（VERY EASY=0.25），难度索引 int32 0x17D9BB4（VERY EASY=1）
+已实测：进入第一关 KOSMONAUTŮ STATION 后，hp=100、armor=0、god=0、ammo[1]=62、ammo[2]=31、ammo[6]=1、weapons[1]=weapons[2]=weapons[6]=1。
+「一键」脚本只用 CE Lua 直接写内存，不改代码、不挂钩子、不注入。]]></Comments>
+  <UserdefinedSymbols/>
+</CheatTable>
