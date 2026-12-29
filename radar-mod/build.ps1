@@ -21,6 +21,7 @@ $argsList = @(
     '/target:winexe',
     '/optimize+',
     '/platform:anycpu',
+    '/codepage:65001',
     "/out:$outExe",
     '/r:System.dll',
     '/r:System.Core.dll',

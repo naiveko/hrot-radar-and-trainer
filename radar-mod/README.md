@@ -1,8 +1,9 @@
-# HROT 雷达 Mod v1.0.0
+# HROT 雷达 Mod v1.1.0
 
 HROT（GOG 版，`G:\HROT\HROT.exe`，32 位 Delphi / GLScene 引擎，无 ASLR）的外部雷达覆盖层：只读取游戏进程内存并在游戏窗口上叠加透明指引，**不注入 DLL、不修改游戏文件、不改动存档或配置**。
 
 - 彩色菱形 + 名称 + 距离标签：标记当前关卡里 `thing` 实体表中的弹药、医疗、护甲、钥匙/钥匙柱、武器、开关与道具。
+- **标签中文化**：游戏的 `thing` 类型原始名是捷克语（`NameData`，837 条定义 / 836 个不同 id），显示时按 id 映射为中文（`ZhData`，825 个 id）；分类仍按原始名判定。完整对照见 `名称对照表.md`。
 - 屏幕内目标在目标位置画菱形 + 标签；屏幕外（或背后）的目标在屏幕左/右边缘画同色箭头 + 标签，按角度排序纵向排开。
 - 左上角一行摘要：生命、护甲、玩家坐标、已识别目标数。
 - 按 **F8** 开关覆盖层（关掉后窗口立刻清空为透明，再按恢复）；按 **F9** 切换「仅最近目标」模式（只画屏内最近的那 1 个标记，不画离屏箭头；顶栏追加 `[仅最近]`）。
@@ -21,12 +22,13 @@ HROT 雷达Mod\
 ├─ 启动雷达.bat                 普通权限启动
 ├─ 以管理员身份启动雷达.bat     UAC 提权启动（游戏以管理员身份运行时用）
 ├─ screenshots\
-│  ├─ 01-onscreen-markers.png   屏内菱形对齐到 ammo_brok 弹药箱 + 左侧离屏箭头列表
-│  ├─ 02-offscreen-arrows.png   多数目标在视野外的离屏箭头列表
+│  ├─ 01-onscreen-markers.png   屏内菱形对齐到「霰弹」弹药箱 + 左侧离屏箭头列表
+│  ├─ 02-offscreen-arrows.png   转头后多数目标在视野外的离屏箭头列表
 │  └─ 03-f8-off.png             按 F8 后覆盖层关闭（只剩游戏画面）
 ├─ preview.png                  预览图（1280×720）
+├─ 名称对照表.md                thing type id → 原始捷克名 → 中文标签 → 雷达类别（836 行）
 ├─ README.md                    本文件
-└─ HROT 雷达Mod v1.0.0.zip      可分发压缩包（bin、启动脚本、README、截图、preview）
+└─ HROT 雷达Mod v1.1.0.zip      可分发压缩包（bin、启动脚本、README、名称对照表、截图、preview）
 ```
 
 正式版本只包含 `bin\`、启动脚本、README 与截图，不含测试脚本或注入组件。
@@ -64,6 +66,7 @@ HROT 雷达Mod\
 
 - 进入关卡后表里约 235 条记录（第一关 `KOSMONAUTŮ STATION` 起始区实测 235 条，重启同一关后又是 235 条）。
 - 实体类型名字表：对 `HROT.exe` 里 `call 0xdbe7e0`（thing 类型定义构建器，参数为 id、名称、分组）的调用表做静态扫描，还原出 837 条 `ID → 名称`（836 个不同 ID，ID `732` 在 exe 里定义了两次，后一条 `srp` 生效；最大 ID 856），内嵌进程序（`NameData`）。表里出现的 ID 都有名字；万一遇到缺名 ID 会显示为 `id<数字>` 且不参与分类。
+- 中文标签表 `ZhData`：`id|中文名` 形式内嵌（825 个 id，对应 836 个不同 id 中除 11 个未译代号外的全部），以 id（而不是名字）为键，因此 `az5`(432/461)、`horsekey`(580/736) 这类重名不同 id 各自都能命中。`ReadThings` 先用 `NameData` 原名做 `CategoryOf` 分类，再把显示名换成 `ZhData[id]`；没有中文条目的（`kd` 55、`bsp` 162、`jzp*` 719/720/722–725/728、`vb` 843、`ds` 856）保留原始名：
 - 只读取 `OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION)` + `ReadProcessMemory`，不写游戏内存、不注入代码。
 - 每帧（33 ms）读玩家状态；实体表每 1 秒重读一次；进入新关卡/重新开始后自动跟随（表内容按当前关卡刷新即可）。
 
@@ -100,7 +103,15 @@ sy = cy - focal * dy / max(forward, 1)
 - `W,H` 取覆盖层客户区（= 游戏客户区，物理像素），`Fov` 取 ini 的配置（默认 90，与 HROT 默认 FOV 一致）。
 - 屏内条件 `forward > 0.05 且 |ang| <= Fov/2 * 0.92`；`sx` 夹到 `[60, W-60]`，`sy` 夹到 `[100, H-70]`。
 - 名额分配：屏内目标按距离从近到远画菱形，占 `MaxMarkers` 个名额；剩余名额给屏外目标，屏外按 `|ang|` 升序取，左右两侧分别从 `y=130` 起每 30 px 放一个箭头（`x=44` / `W-44`），两侧合计最多 8 个。
-- 显示距离为水平距离，保留 1 位小数（如 `ammo_pis2 12.4`）。每帧（33 ms）读玩家状态；实体表每 1 秒重读一次，关闭覆盖层时也照常轮询内存，再打开立即是最新状态。
+- 显示距离为水平距离，保留 1 位小数（如 `霰弹（大盒） 12.4`）。每帧（33 ms）读玩家状态；实体表每 1 秒重读一次，关闭覆盖层时也照常轮询内存，再打开立即是最新状态。
+
+### 中文标签（`ZhData`）
+
+- 雷达只把标签文字换成中文：`NameData`（原名）和 `CategoryOf`（分类）一字未改，所以颜色、分类、投影、距离都与 v1.0.0 完全一致。
+- 命名选取：武器、钥匙、道具优先用游戏内/官方英文名回译（如 `samopal`=冲锋枪、`brokovnice`=霰弹枪、`tarasnice`=胡斯手炮、`brno`=布尔诺霰弹枪、`bleskomet`=闪电枪、`az5`=AZ-5 出口按钮、`babuska1`=套娃、`pivobasa`=啤酒箱）；查不到官方英文名的按捷克语字面直译（`vrcidlo`=嗡鸣枪、`vypoustec`=发射器、`projektor`=投射器、`kulomet`=机枪）。
+- 同名不同 id 的原文（`az5` 432/461、`horsekey` 580/736、`silver`/`gold`/`rusted` 与 `sloupek_*` 等）各自独立翻译，互不影响。
+- 状态后缀保留原编号：`switch1_0/switch1_1` → `开关1（0）/开关1（1）`，`switch3_0b` → `开关3（0b）`，`_dmg` → `（破损）`，`ammo_*2` → `（大盒）`（同一弹种的第二种补给箱）。
+- 全部 836 个不同 id 的对照（含雷达类别列）见 `名称对照表.md`。
 
 ## 配置项（`bin\HrotRadar.ini`，UTF-8）
 
@@ -126,8 +137,9 @@ sy = cy - focal * dy / max(forward, 1)
   - 因此把源码里 `right = dx*fz - dz*fx` 改为 `right = dz*fx - dx*fz`（符号翻转）。修正后 `yaw=-123.59°` 时 `ammo_brok (57.5,51.5)` 的预测 `sx=904`，截图里该菱形中心实测 `903~904`（列扫描 901–906 实心）；可见箱体 sprite 像素在 `x=835..890`（中心 ≈862），sprite 相对实体中心偏左约 40 px（≈1.6°，不到一个箱宽），属于引擎 sprite 绘制锚点/取整差异。
   - 修正前的错误符号会让屏内目标左右镜像（弹药箱跑到右边 ~1976 处），这也是实机截图核对时发现并修掉的。
   - 另用控制台 `fov 60` 改 FOV 再切回，确认 FOV 改变时画面缩放随之变化，恢复默认后 `F=1440 px` 依旧成立（即默认 FOV=90）。
-- **屏内标记**（`screenshots/01-onscreen-markers.png`，yaw `-123.59°`）：顶栏 `HROT 雷达 HP 200 护甲 200 X 81.0 Z 57.0 目标 46`；屏内 5 个菱形 `switch1_0 17.1 / brokovnice 20.6 / ammo_brok 24.2 / ammo_brok 23.4 / samopal 29.5`，左侧 8 个离屏箭头 `kohout 9.2 / ammo_rpg 24.0 / babuska1 23.0 / konzerva 14.3 / armor 22.1 / ammo_min 12.9 / ammo_brok2 25.1 / switch4_0 21.9`。
-- **离屏箭头**（`screenshots/02-offscreen-arrows.png`，yaw `-147.53°`）：左侧纵列 8 个箭头（`ammo_brok 23.4 / ammo_brok 24.2 / konzerva 5.5 / brokovnice 20.8 / switch1_0 17.1 / kohout 9.2 / ammo_rpg 24.0 / babuska1 23.0`，按偏角从小到大），屏内只剩左上角 `samopal 29.5` 一个菱形；画面左侧同时能看到 `ammo_brok` 弹药箱与 `konzerva` 罐体本体。两侧箭头方向与游戏画面一致（目标在左 → 箭头指左）。
+- **屏内标记**（`screenshots/01-onscreen-markers.png`，yaw `-123.59°`）：顶栏 `HROT 雷达 HP 200 护甲 200 X 81.0 Z 57.0 目标 46`；屏内 5 个菱形 `开关1（0） 17.1 / 霰弹枪 20.6 / 霰弹 24.2 / 霰弹 23.4 / 冲锋枪 29.5`，左侧 8 个离屏箭头 `水龙头 9.2 / 火箭弹 24.0 / 套娃 23.0 / 罐头 14.3 / 护甲 22.1 / 地雷 12.9 / 霰弹（大盒） 25.1 / 开关4（0） 21.9`。（v1.0.0 时同一画面显示的是 `switch1_0 / brokovnice / ammo_brok / ammo_brok2 / samopal / kohout / ammo_rpg / babuska1 / konzerva / armor / ammo_min / switch4_0` 等原名。）
+- **离屏箭头**（`screenshots/02-offscreen-arrows.png`，鼠标右转后的视角）：左侧纵列 8 个箭头（`霰弹 24.2 / 罐头 5.5 / 霰弹枪 20.6 / 开关1（0） 17.1 / 水龙头 9.2 / 火箭弹 24.0 / 套娃 23.0 / 罐头 14.3`，按偏角从小到大），屏内可见 `冲锋枪 29.5` 与 `霰弹 23.4` 两个菱形；左下方能看到弹药箱本体。两侧箭头方向与游戏画面一致（目标在左 → 箭头指左）。
+- **中文化验证（v1.1.0）**：加 `ZhData` 并给 `build.ps1` 的 csc 参数加上 `/codepage:65001` 重编译后重启 `HrotRadar.exe`，在游戏已进入第一关的状态下截屏：顶栏仍为 `目标 46`，46 个目标的颜色/位置与 v1.0.0 截图逐项一致，标签全部显示中文且无乱码（见上面两张截图）。`名称对照表.md` 与 `ZhData` 由同一份对照数据生成，836 个不同 id 中 825 个有中文。
 - **F8 开关**：按 F8 后覆盖层立即清空（`screenshots/03-f8-off.png` 只有游戏画面，顶栏/标记全部消失），再按 F8 恢复显示。
 - **高 DPI**：在 150% 缩放的桌面上覆盖层客户区实测 2880×1536 物理像素、位置 (0,0) 与游戏客户区一致；标签 `sx` 与预测的物理像素一致（无 1.5 倍错位）。给窗口加了 `AutoScaleMode.None` 防止 WinForms 按字体自动放大控件坐标。
 - **F9**：只改 `limit` 并跳过离屏箭头（顶栏加 `[仅最近]`），**没有实机按键验证**，逻辑与 F8 同一套 `GetAsyncKeyState` 边沿检测。
@@ -140,6 +152,7 @@ sy = cy - focal * dy / max(forward, 1)
 - 只在第一关 `KOSMONAUTŮ STATION` 的起始区与走廊做过实机验证；该表地址 `0x14B7D90` 位于游戏 .bss 全局区、重开同一关后仍是 235 条，但其他关卡/其他章节没有逐关验证（同址的可能性高，未实测）。
 - FOV 假设为 90（HROT 默认）；若在游戏选项里改了 FOV，需要把 ini 的 `Fov` 改成一样，否则标签会随偏角增大而偏移。
 - 类型名字表来自 exe 静态扫描（837 条、836 个不同 ID，`id 732` 重复定义取后者），本关表内所有 ID 都有名字；缺名 ID 会显示为 `id<数字>` 并且不参与分类。
+- **中文标签的局限**：① 翻译是在游戏外人工整理的，游戏本身没有官方中文，部分冷门场景装饰名按捷克语字面意译（如 `kejdovec_gib`→粪兵残肢、`pivobasa`→啤酒箱），可能与玩家社区叫法不同；② `vrcidlo`（嗡鸣枪）、`vypoustec`（发射器）、`projektor`（投射器）、`kulomet`（机枪）没查到对应官方英文名，属直译；③ 11 个原始代号（`kd`、`bsp`、`jzp*`、`vb`、`ds`）含义不明未译，仍显示原文；④ 中文标签比原名宽，并排很近的两个目标（见 `01` 截图里两箱「霰弹」24.2/23.4）文字仍会互相压住，没有做重叠避让（v1.0.0 英文原名同样会重叠）；⑤ 只验证了第一关出现的 100 个 type id 的显示效果，其余 736 个 id 的中文名未在游戏里逐个对景确认。
 - 本雷达依赖 `HROT.exe` 这个具体版本（GOG 版 gameId 1809782847，buildId 58203718236393202，`HROT.exe` 10,595,840 字节）；游戏更新后 RVA 变了会读不到数据（界面显示「等待游戏进入关卡」），需要重新定位。
 
 ## 重新编译
@@ -148,8 +161,9 @@ sy = cy - focal * dy / max(forward, 1)
 pwsh -NoProfile -File .\build.ps1
 ```
 
-- 用 `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`（.NET Framework 4.x）编译 `src\HrotRadar.cs` 为 `bin\HrotRadar.exe`，无需额外运行库。
+- 用 `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`（.NET Framework 4.x）编译 `src\HrotRadar.cs` 为 `bin\HrotRadar.exe`，无需额外运行库。csc 参数带 `/codepage:65001`，保证源码里的中文字符串按 UTF-8 读入（源码本身是不带 BOM 的 UTF-8）。
 - 脚本先复制源码到 `%TEMP%\HrotRadarBuild` 再编译（旧版 csc 对含空格/中文路径有坑），产物拷回 `bin\`；`bin\HrotRadar.ini` 仅在缺失时生成默认配置，不会覆盖已有配置。
+- 覆盖旧版前如果 `HrotRadar.exe` 正在运行，需要先结束该进程，否则 `bin\HrotRadar.exe` 被占用写不进去。
 
 ## 许可
 
